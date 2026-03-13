@@ -24,7 +24,3 @@ Catatan: Jika sebelumnya sudah pernah membuat database dan sekarang baru mengakt
 
 4. Akses
    - `http://127.0.0.1:5000`
-
-## Login Default
-- Username: `admin`
-- Password: `admin123`

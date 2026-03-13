@@ -1,0 +1,198 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard - SI-MONTAQ{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center pt-3 pb-2 mb-4 border-bottom">
+  <h1 class="h2"><i class="bi bi-speedometer2 text-primary"></i> Ringkasan Sistem</h1>
+  <div class="text-muted small">Update Terakhir: {{ today_display }}</div>
+</div>
+
+<!-- Statistik Utama -->
+<div class="row mb-4">
+  <div class="col-xl-3 col-md-6 mb-4">
+    <div class="card shadow-sm border-0 h-100 overflow-hidden dashboard-stat-card">
+      <div class="card-body position-relative">
+        <div class="text-muted text-uppercase small fw-bold mb-1">Total Tahanan</div>
+        <div class="h2 mb-0 text-main fw-bold">{{ total_tahanan }}</div>
+        <i class="bi bi-people-fill position-absolute bottom-0 end-0 opacity-25 me-3 mb-2" style="font-size: 3rem;"></i>
+      </div>
+      <div class="card-footer bg-secondary bg-opacity-10 border-0">
+        <a href="{{ url_for('tahanan_list') }}" class="text-info small text-decoration-none">Lihat Detail <i
+            class="bi bi-arrow-right"></i></a>
+      </div>
+    </div>
+  </div>
+  <div class="col-xl-3 col-md-6 mb-4">
+    <div class="card shadow-sm border-0 h-100 overflow-hidden dashboard-stat-card">
+      <div class="card-body position-relative">
+        <div class="text-muted text-uppercase small fw-bold mb-1">Ketersediaan Sel</div>
+        <div class="h2 mb-0 text-main fw-bold">{{ total_sel }}</div>
+        <i class="bi bi-door-closed-fill position-absolute bottom-0 end-0 opacity-25 me-3 mb-2"
+          style="font-size: 3rem;"></i>
+      </div>
+      <div class="card-footer bg-secondary bg-opacity-10 border-0">
+        <a href="{{ url_for('sel_list') }}" class="text-info small text-decoration-none">Kelola Sel <i
+            class="bi bi-arrow-right"></i></a>
+      </div>
+    </div>
+  </div>
+  <div class="col-xl-3 col-md-6 mb-4">
+    <div class="card shadow-sm border-0 h-100 overflow-hidden dashboard-stat-card">
+      <div class="card-body position-relative">
+        <div class="text-muted text-uppercase small fw-bold mb-1">Laporan Masuk</div>
+        <div class="h2 mb-0 text-main fw-bold">Harian</div>
+        <i class="bi bi-file-earmark-text-fill position-absolute bottom-0 end-0 opacity-25 me-3 mb-2"
+          style="font-size: 3rem;"></i>
+      </div>
+      <div class="card-footer bg-secondary bg-opacity-10 border-0">
+        <a href="{{ url_for('laporan') }}" class="text-info small text-decoration-none">Buka Laporan <i
+            class="bi bi-arrow-right"></i></a>
+      </div>
+    </div>
+  </div>
+  <div class="col-xl-3 col-md-6 mb-4">
+    <div class="card shadow-sm border-0 h-100 overflow-hidden"
+      style="background: linear-gradient(135deg, var(--primary), #1d4ed8); border-left: none !important;">
+      <div class="card-body position-relative text-white">
+        <div class="text-white-50 text-uppercase small fw-bold mb-1">Peran Login</div>
+        <div class="h4 mb-0 fw-bold">
+          {% if session.get('role') == 'admin' %}SUPER ADMIN
+          {% elif session.get('role') == 'administrasi' %}ADMINISTRASI
+          {% elif session.get('role') == 'petugas_jaga' %}PETUGAS JAGA
+          {% else %}PIMPINAN{% endif %}
+        </div>
+        <i class="bi bi-shield-check position-absolute bottom-0 end-0 opacity-25 me-3 mb-2"
+          style="font-size: 3rem;"></i>
+      </div>
+      <div class="card-footer bg-black bg-opacity-20 border-0">
+        <span class="text-white small fw-semibold">{{ session.get('nama') }}</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row">
+  <!-- Peringatan Masa Penahanan -->
+  <div class="col-12 mb-4">
+    <div class="card shadow-sm border-0">
+      <div class="card-header bg-warning text-dark py-3">
+        <h5 class="card-title mb-0 fw-bold"><i class="bi bi-exclamation-octagon-fill me-2"></i>Alarm Masa Penahanan</h5>
+      </div>
+      <div class="card-body p-0 table-responsive">
+        {% if detention_alerts %}
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th class="ps-4">Nama Tahanan</th>
+              <th>Pasal</th>
+              <th>Jatuh Tempo</th>
+              <th class="text-center">Sisa Waktu</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for alert in detention_alerts %}
+            <tr>
+              <td class="ps-4 fw-bold">{{ alert['nama_tahanan'] }}</td>
+              <td><span class="badge bg-secondary-subtle text-secondary border">{{ alert['pasal'] or '-' }}</span></td>
+              <td>
+                {% if alert['tanggal_penahanan_akhir'] %}
+                {% set ed = alert['tanggal_penahanan_akhir'].split('-') %}
+                {{ ed[2] }}/{{ ed[1] }}/{{ ed[0] }}
+                {% else %} - {% endif %}
+              </td>
+              <td class="text-center">
+                {% if alert['tanggal_penahanan_akhir'] %}
+                {% set end_dates = alert['tanggal_penahanan_akhir'].split('-') %}
+                {% set today_dates = today.split('-') %}
+                {% set days_lefts = (end_dates[0]|int - today_dates[0]|int) * 365 + (end_dates[1]|int -
+                today_dates[1]|int) * 30 + (end_dates[2]|int - today_dates[2]|int) %}
+                {% if days_lefts <= 0 %} <span class="badge bg-danger px-3">Lewat Waktu</span>
+                  {% elif days_lefts <= 3 %} <span class="badge bg-danger rounded-pill px-3 animate-pulse">{{ days_lefts
+                    }} Hari</span>
+                    {% else %}
+                    <span class="badge bg-warning text-dark rounded-pill px-3">{{ days_lefts }} Hari</span>
+                    {% endif %}
+                    {% else %} - {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <div class="text-center py-5">
+          <i class="bi bi-check-circle text-success" style="font-size: 3rem;"></i>
+          <p class="mt-2 text-muted">Semua tahanan masih dalam masa penahanan aman.</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Aktivitas Terkini (Dibawah Alarm) -->
+  <div class="col-12 mb-4">
+    <div class="card shadow-sm border-0">
+      <div class="card-header bg-dark text-white py-3">
+        <h5 class="card-title mb-0 fw-bold"><i class="bi bi-clock-history me-2"></i>Log Aktivitas</h5>
+      </div>
+      <div class="card-body p-0">
+        {% if recent_activities %}
+        <div class="list-group list-group-flush">
+          {% for a in recent_activities %}
+          <div class="list-group-item bg-transparent border-0 py-3 px-4 activity-item">
+            <div class="d-flex justify-content-between mb-1">
+              <span class="fw-bold text-primary small text-uppercase">{{ a['activity'] }}</span>
+              <span class="text-muted" style="font-size: 0.75rem;">{{ a['created_at'].split('T')[1][:5] if 'T' in
+                a['created_at'] else a['created_at'][-8:-3] }}</span>
+            </div>
+            <div class="text-muted small mb-2">{{ a['description'] }}</div>
+            <div class="d-flex align-items-center">
+              <div
+                class="avatar-xs bg-primary text-dark rounded-circle me-2 d-flex align-items-center justify-content-center"
+                style="width: 20px; height: 20px; font-size: 0.6rem; font-weight: bold;">
+                {{ a['nama'][:1] | upper }}
+              </div>
+              <span class="text-muted" style="font-size: 0.8rem;">{{ a['nama'] }}</span>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        <div class="card-footer bg-transparent border-top-0 text-center pb-3">
+          <button class="btn btn-sm btn-outline-dark border-0 opacity-50">Lihat Semua Log</button>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+          <p class="text-muted">Tidak ada aktivitas terbaru.</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .activity-item:not(:last-child) {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
+  }
+
+  .animate-pulse {
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0% {
+      opacity: 1;
+    }
+
+    50% {
+      opacity: 0.5;
+    }
+
+    100% {
+      opacity: 1;
+    }
+  }
+
+  .bg-dark {
+    background-color: #1a1a1a !important;
+  }
+</style>
+{% endblock %}

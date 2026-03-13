@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="id">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}SI-MONTAQ{% endblock %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
+</head>
+
+<body>
+  {% if session.get('user_id') %}
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container-fluid">
+      <a class="navbar-brand" href="{{ url_for('dashboard') }}">
+        <i class="bi bi-shield-lock"></i> SI-MONTAQ
+      </a>
+      <div class="navbar-nav ms-auto">
+        <div class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+            {% if session.get('profile_photo') %}
+            <img src="{{ url_for('static', filename=session.get('profile_photo')) }}" alt="Foto profil"
+              style="width: 28px; height: 28px; object-fit: cover; border-radius: 50%;" class="me-1">
+            {% else %}
+            <i class="bi bi-person-circle"></i>
+            {% endif %}
+            {{ session.get('nama') }}
+          </a>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><span class="dropdown-item-text fw-bold">
+                {% if session.get('role') == 'admin' %}Super Admin
+                {% elif session.get('role') == 'administrasi' %}Admin
+                {% elif session.get('role') == 'petugas_jaga' %}Petugas Jaga
+                {% else %}Pimpinan{% endif %}
+              </span></li>
+            {% if session.get('role') == 'admin' %}
+            <li><a class="dropdown-item" href="{{ url_for('profil_admin') }}"><i class="bi bi-person-badge"></i> Profil
+                Admin</a></li>
+            {% endif %}
+            <li>
+              <hr class="dropdown-divider">
+            </li>
+            <li><a class="dropdown-item" href="{{ url_for('logout') }}"><i class="bi bi-box-arrow-right"></i> Keluar</a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </nav>
+  {% endif %}
+
+  <div class="container-fluid">
+    <div class="row">
+      {% if session.get('user_id') %}
+      <nav class="col-md-3 col-lg-2 d-md-block bg-dark sidebar border-end">
+        <div class="position-sticky pt-3">
+          <ul class="nav flex-column">
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('dashboard') }}"><i
+                  class="bi bi-speedometer2"></i> Beranda</a></li>
+            {% if session.get('role') == 'admin' %}
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('user_list') }}"><i
+                  class="bi bi-person-lines-fill"></i> Kelola Pengguna</a></li>
+            {% endif %}
+            {% if session.get('role') in ['admin','administrasi'] %}
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('tahanan_list') }}"><i class="bi bi-people"></i>
+                Data Tahanan</a></li>
+            {% endif %}
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('sel_list') }}"><i class="bi bi-house-door"></i>
+                Data Sel</a></li>
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('monitoring') }}"><i class="bi bi-eye"></i>
+                Monitoring</a></li>
+            <li class="nav-item">
+              <a class="nav-link" href="{{ url_for('laporan') }}">
+                <i class="bi bi-file-text"></i> Laporan
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#" data-bs-toggle="modal" data-bs-target="#itInfoModal">
+                <i class="bi bi-info-circle"></i> Info IT
+              </a>
+            </li>
+          </ul>
+        </div>
+      </nav>
+      {% endif %}
+
+      <main class="{% if session.get('user_id') %}col-md-9 ms-sm-auto col-lg-10 px-md-4{% else %}col-12{% endif %}">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="pt-3">
+          {% for category, message in messages %}
+          <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+
+  <!-- Footer dengan Informasi IT -->
+  {% if session.get('user_id') %}
+  <footer class="bg-dark text-light py-3 mt-4">
+    <div class="container-fluid">
+      <div class="row">
+        <div class="col-md-6">
+          <h6 class="text-uppercase mb-3">SI-MONTAQ</h6>
+          <p class="small mb-1">Sistem Monitoring Tahanan QR Code</p>
+          <p class="small mb-0">Version 1.0.0</p>
+        </div>
+        <div class="col-md-6">
+          <h6 class="text-uppercase mb-3">Informasi IT & Pengembang</h6>
+          <p class="small mb-1"><strong>Developer:</strong> Tim IT SI-MONTAQ</p>
+          <p class="small mb-1"><strong>Technology:</strong> Python Flask, SQLite, Bootstrap 5</p>
+          <p class="small mb-1"><strong>Contact:</strong> it@simontaq.local</p>
+          <p class="small mb-0"><strong>Support:</strong> Ext. 1234</p>
+        </div>
+      </div>
+      <hr class="border-secondary my-3">
+      <div class="text-center">
+        <p class="small mb-0">© 2024 SI-MONTAQ - All Rights Reserved</p>
+        <p class="small mb-0">Developed with ❤️ by IT Department</p>
+      </div>
+    </div>
+  </footer>
+  {% endif %}
+
+  <!-- IT Information Modal -->
+  <div class="modal fade" id="itInfoModal" tabindex="-1" aria-labelledby="itInfoModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="itInfoModalLabel">
+            <i class="bi bi-info-circle"></i> Informasi IT & Pengembang
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="row">
+            <div class="col-md-6">
+              <h6 class="text-primary mb-3">📱 Kontak IT Support</h6>
+              <div class="mb-3">
+                <p class="mb-1"><strong>Email:</strong> it@simontaq.local</p>
+                <p class="mb-1"><strong>Ext:</strong> 1234</p>
+                <p class="mb-1"><strong>WhatsApp:</strong> +62 812-3456-7890</p>
+                <p class="mb-0"><strong>Available:</strong> Senin - Jumat, 08:00 - 17:00</p>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <h6 class="text-primary mb-3">💻 Teknologi & Version</h6>
+              <div class="mb-3">
+                <p class="mb-1"><strong>Framework:</strong> Python Flask</p>
+                <p class="mb-1"><strong>Database:</strong> SQLite</p>
+                <p class="mb-1"><strong>Frontend:</strong> Bootstrap 5</p>
+                <p class="mb-0"><strong>Version:</strong> v1.0.0</p>
+              </div>
+            </div>
+          </div>
+          <hr>
+          <div class="row">
+            <div class="col-md-6">
+              <h6 class="text-primary mb-3">👥 Tim Pengembang</h6>
+              <div class="mb-3">
+                <p class="mb-1"><strong>Lead Developer:</strong> Tim IT SI-MONTAQ</p>
+                <p class="mb-1"><strong>UI/UX Design:</strong> Creative Team</p>
+                <p class="mb-1"><strong>Database Admin:</strong> DB Administrator</p>
+                <p class="mb-0"><strong>Testing:</strong> QA Team</p>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <h6 class="text-primary mb-3">🔧 Informasi Server</h6>
+              <div class="mb-3">
+                <p class="mb-1"><strong>Environment:</strong> Development Server</p>
+                <p class="mb-1"><strong>Port:</strong> 5000</p>
+                <p class="mb-1"><strong>Protocol:</strong> HTTP</p>
+                <p class="mb-0"><strong>Last Update:</strong> Januari 2024</p>
+              </div>
+            </div>
+          </div>
+          <hr>
+          <div class="text-center">
+            <p class="mb-0"><em>Developed with ❤️ by IT Department SI-MONTAQ</em></p>
+            <p class="mb-0"><small>© 2024 - All Rights Reserved</small></p>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}Edit Sel - SI-MONTAQ{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center pt-3 pb-2 mb-3 border-bottom">
+  <div>
+    <h1 class="h2 mb-0">Edit Sel</h1>
+  </div>
+  <a class="btn btn-outline-secondary" href="{{ url_for('sel_list') }}">Kembali</a>
+</div>
+
+<div class="card shadow mb-4">
+  <div class="card-body">
+    <form method="post" class="row g-3">
+      <div class="col-md-2 offset-md-2">
+        <label class="form-label">Kapasitas</label>
+        <input type="number" min="1" class="form-control" name="kapasitas" value="{{ sel['kapasitas'] }}" required>
+        <div class="form-text">Terisi: {{ sel['jumlah_tahanan'] }}</div>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Lokasi</label>
+        <input class="form-control" name="lokasi" value="{{ sel['lokasi'] or '' }}">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Kondisi</label>
+        <select class="form-select" name="kondisi" required>
+          <option value="baik" {% if sel['kondisi']=='baik' %}selected{% endif %}>Baik</option>
+          <option value="rusak_ringan" {% if sel['kondisi']=='rusak_ringan' %}selected{% endif %}>Rusak Ringan</option>
+          <option value="rusak_berat" {% if sel['kondisi']=='rusak_berat' %}selected{% endif %}>Rusak Berat</option>
+        </select>
+      </div>
+      <div class="col-12">
+        <button class="btn btn-primary" type="submit"><i class="bi bi-save"></i> Simpan Perubahan</button>
+        <a class="btn btn-outline-secondary" href="{{ url_for('sel_list') }}">Batal</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

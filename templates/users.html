@@ -1,0 +1,248 @@
+{% extends 'base.html' %}
+{% block title %}Kelola Pengguna - SI-MONTAQ{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2"><i class="bi bi-people-fill text-primary"></i> Kelola Pengguna</h1>
+</div>
+
+<div class="d-flex justify-content-between align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2"><i class="bi bi-people-fill text-primary"></i> Manajemen Pengguna</h1>
+</div>
+
+<!-- Navigation Buttons based on Sketch -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card bg-dark border-0 shadow-sm">
+            <div class="card-body p-2">
+                <div class="nav nav-pills nav-fill" id="userTabs" role="tablist">
+                    <button class="nav-link {% if not edit_user %}active{% endif %} fw-bold py-3 text-uppercase"
+                        id="nav-data-tab" data-bs-toggle="tab" data-bs-target="#nav-data" type="button" role="tab">
+                        <i class="bi bi-table me-2"></i> DATA
+                    </button>
+                    <button class="nav-link {% if edit_user %}active{% endif %} fw-bold py-3 text-uppercase"
+                        id="nav-rubah-tab" data-bs-toggle="tab" data-bs-target="#nav-rubah" type="button" role="tab">
+                        <i class="bi bi-pencil-square me-2"></i> RUBAH
+                    </button>
+                    <button class="nav-link fw-bold py-3 text-uppercase" id="nav-entry-tab" data-bs-toggle="tab"
+                        data-bs-target="#nav-entry" type="button" role="tab">
+                        <i class="bi bi-person-plus-fill me-2"></i> ENTRY
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="tab-content" id="nav-tabContent">
+    <!-- SECTION DATA -->
+    <div class="tab-pane fade {% if not edit_user %}show active{% endif %}" id="nav-data" role="tabpanel">
+        <div class="card shadow border-0">
+            <div class="card-header py-3 border-bottom-0">
+                <h5 class="card-title mb-0 fw-bold">Daftar Seluruh Pengguna</h5>
+            </div>
+            <div class="card-body p-0 table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th class="ps-4 py-3" style="width: 60px;">No</th>
+                            <th class="py-3">Nama Pegawai</th>
+                            <th class="py-3">NRP/NIM</th>
+                            <th class="py-3">Username</th>
+                            <th class="py-3">Role / Hak Akses</th>
+                            <th class="py-3 text-center">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for u in users %}
+                        <tr>
+                            <td class="ps-4 fw-bold text-muted">{{ loop.index }}</td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="avatar-sm me-2 bg-primary text-white rounded-circle d-flex align-items-center justify-content-center"
+                                        style="width: 32px; height: 32px; font-size: 0.8rem;">
+                                        {{ u['nama'][:1] | upper }}
+                                    </div>
+                                    <span class="fw-semibold">{{ u['nama'] }}</span>
+                                </div>
+                            </td>
+                            <td><span class="text-info font-monospace">{{ u['nim'] or '-' }}</span></td>
+                            <td><span class="text-main">{{ u['username'] }}</span></td>
+                            <td>
+                                {% if u['role'] == 'admin' %}
+                                <span class="role-badge badge-super-admin">Super Admin</span>
+                                {% elif u['role'] == 'administrasi' %}
+                                <span class="role-badge badge-administrasi">Administrasi</span>
+                                {% elif u['role'] == 'petugas_jaga' %}
+                                <span class="role-badge badge-petugas-jaga">Petugas Jaga</span>
+                                {% else %}
+                                <span class="role-badge badge-pimpinan">Pimpinan</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-center pe-3">
+                                <div class="btn-group">
+                                    <a href="{{ url_for('user_edit', user_id=u['id']) }}"
+                                        class="btn btn-sm btn-outline-warning border-0" title="Ubah Data">
+                                        <i class="bi bi-pencil-fill"></i>
+                                    </a>
+                                    {% if u['id'] != session['user_id'] %}
+                                    <form method="post" action="{{ url_for('user_delete', user_id=u['id']) }}"
+                                        class="d-inline"
+                                        onsubmit="return confirm('Yakin ingin menghapus pengguna {{ u['nama'] }}?');">
+                                        <button class="btn btn-sm btn-outline-danger border-0" title="Hapus">
+                                            <i class="bi bi-trash-fill"></i>
+                                        </button>
+                                    </form>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% if not users %}
+            <div class="text-center py-5">
+                <i class="bi bi-people text-muted" style="font-size: 3rem;"></i>
+                <p class="text-muted mt-2">Belum ada data pengguna</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- SECTION RUBAH -->
+    <div class="tab-pane fade {% if edit_user %}show active{% endif %}" id="nav-rubah" role="tabpanel">
+        <div class="card shadow border-0 max-width-form mx-auto" style="max-width: 600px;">
+            <div class="card-header bg-warning text-dark py-3">
+                <h5 class="card-title mb-0 fw-bold"><i class="bi bi-pencil-square me-2"></i>Ubah Data Pengguna</h5>
+            </div>
+            <div class="card-body p-4">
+                {% if edit_user %}
+                <form method="post" action="{{ url_for('user_edit', user_id=edit_user['id']) }}">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Nama Lengkap</label>
+                        <input type="text" class="form-control" name="nama" required value="{{ edit_user['nama'] }}">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">NRP</label>
+                        <input type="text" class="form-control" name="nim" value="{{ edit_user['nim'] or '' }}">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Username</label>
+                        <input type="text" class="form-control" name="username" required
+                            value="{{ edit_user['username'] }}">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Password Baru (Kosongkan jika tidak diubah)</label>
+                        <input type="password" class="form-control" name="password">
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Role / Hak Akses</label>
+                        <select class="form-select" name="role" required>
+                            <option value="admin" {% if edit_user['role']=='admin' %}selected{% endif %}>Super Admin
+                            </option>
+                            <option value="administrasi" {% if edit_user['role']=='administrasi' %}selected{% endif %}>
+                                Admin</option>
+                            <option value="petugas_jaga" {% if edit_user['role']=='petugas_jaga' %}selected{% endif %}>
+                                Petugas Jaga</option>
+                            <option value="pimpinan" {% if edit_user['role']=='pimpinan' %}selected{% endif %}>Pimpinan
+                            </option>
+                        </select>
+                    </div>
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-warning fw-bold py-2">SIMPAN PERUBAHAN</button>
+                        <a href="{{ url_for('user_list') }}" class="btn btn-outline-secondary">BATAL</a>
+                    </div>
+                </form>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="bi bi-info-circle text-muted mb-2" style="font-size: 2rem;"></i>
+                    <p>Silakan pilih pengguna dari tab <strong>DATA</strong> untuk melakukan perubahan.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- SECTION ENTRY -->
+    <div class="tab-pane fade" id="nav-entry" role="tabpanel">
+        <div class="card shadow border-0 max-width-form mx-auto" style="max-width: 600px;">
+            <div class="card-header bg-primary text-white py-3">
+                <h5 class="card-title mb-0 fw-bold"><i class="bi bi-person-plus-fill me-2"></i>Entry Pengguna Baru</h5>
+            </div>
+            <div class="card-body p-4">
+                <form method="post" action="{{ url_for('user_add') }}">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Nama Lengkap</label>
+                        <input type="text" class="form-control" name="nama" required
+                            placeholder="Nama Lengkap sesuai dinas">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">NRP</label>
+                        <input type="text" class="form-control" name="nim" placeholder="Nomor Registrasi Pokok">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Username</label>
+                        <input type="text" class="form-control" name="username" required
+                            placeholder="Untuk login sistem">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Password</label>
+                        <input type="password" class="form-control" name="password" required
+                            placeholder="Minimal 6 karakter">
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Role / Hak Akses</label>
+                        <select class="form-select" name="role" required>
+                            <option value="admin">Super Admin</option>
+                            <option value="administrasi">Admin</option>
+                            <option value="petugas_jaga" selected>Petugas Jaga</option>
+                            <option value="pimpinan">Pimpinan</option>
+                        </select>
+                    </div>
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary fw-bold py-2">SIMPAN DATA</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .nav-pills .nav-link {
+        color: #a0a0a0;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+        border: 1px solid transparent;
+        margin: 0 5px;
+    }
+
+    .nav-pills .nav-link:hover {
+        background: rgba(255, 255, 255, 0.05);
+        color: white;
+    }
+
+    .nav-pills .nav-link.active {
+        background: white !important;
+        color: black !important;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    #nav-tabContent {
+        padding-top: 20px;
+    }
+
+    .avatar-sm {
+        font-weight: bold;
+    }
+
+    .table thead th {
+        border-top: 0;
+    }
+
+    .card-header {
+        border-radius: 8px 8px 0 0 !important;
+    }
+</style>
+
+{% endblock %}

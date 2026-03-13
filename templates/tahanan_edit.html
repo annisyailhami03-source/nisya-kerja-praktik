@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% block title %}Edit Tahanan - SI-MONTAQ{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center pt-3 pb-2 mb-3 border-bottom">
+  <div>
+    <h1 class="h2 mb-0">Edit Tahanan</h1>
+    <div class="text-muted">{{ tahanan['nama_tahanan'] }}</div>
+  </div>
+  <a class="btn btn-outline-secondary" href="{{ url_for('tahanan_list') }}">Kembali</a>
+</div>
+
+<div class="card shadow mb-4">
+  <div class="card-body">
+    <form method="post" class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label">Nama Tahanan</label>
+        <input class="form-control" name="nama_tahanan" value="{{ tahanan['nama_tahanan'] }}" required>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">No. Identitas</label>
+        <input class="form-control" name="no_identitas" value="{{ tahanan['no_identitas'] }}" required>
+      </div>
+      <div class="col-md-8">
+        <label class="form-label">Resume hasil pemeriksaan dari Penyidik</label>
+        <input class="form-control" name="no_lp" value="{{ tahanan['no_lp'] or '' }}"
+          placeholder="Isi resume hasil pemeriksaan...">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Jenis Kelamin</label>
+        <select class="form-select" name="jenis_kelamin" required>
+          <option value="L" {% if tahanan['jenis_kelamin']=='L' %}selected{% endif %}>Laki-laki</option>
+          <option value="P" {% if tahanan['jenis_kelamin']=='P' %}selected{% endif %}>Perempuan</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Umur</label>
+        <input type="number" class="form-control" name="umur" value="{{ tahanan['umur'] or 0 }}" required>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Tanggal Masuk</label>
+        <input type="date" class="form-control" name="tanggal_masuk" value="{{ tahanan['tanggal_masuk'] }}" required>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Status</label>
+        <select class="form-select" name="status" required>
+          <option value="ditahan" {% if tahanan['status']=='ditahan' %}selected{% endif %}>Ditahan</option>
+          <option value="dibebaskan" {% if tahanan['status']=='dibebaskan' %}selected{% endif %}>Dibebaskan</option>
+          <option value="dipindahkan" {% if tahanan['status']=='dipindahkan' %}selected{% endif %}>Dipindahkan</option>
+        </select>
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label">Sel</label>
+        <select class="form-select" name="sel_id">
+          <option value="">(Kosongkan jika tidak ditahan)</option>
+          {% for s in sel_list %}
+          <option value="{{ s['id'] }}" {% if tahanan['sel_id']==s['id'] %}selected{% endif %}>
+            {{ s['nama_sel'] }} ({{ s['jumlah_tahanan'] }}/{{ s['kapasitas'] }})
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Tanggal Keluar (opsional)</label>
+        <input type="date" class="form-control" name="tanggal_keluar" value="{{ tahanan['tanggal_keluar'] }}">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Pasal yang Dipersangkakan <span class="text-danger">*</span></label>
+        <textarea class="form-control" name="pasal" rows="2" placeholder="Contoh: Pasal 363 KUHPidana"
+          required>{{ tahanan['pasal'] or '' }}</textarea>
+        <div class="form-text">Masukkan pasal yang dipersangkakan secara lengkap.</div>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Tanggal Akhir Penahanan <span class="text-danger">*</span></label>
+        <input type="date" class="form-control" name="tanggal_penahanan_akhir"
+          value="{{ tahanan['tanggal_penahanan_akhir'] or '' }}" required min="{{ today }}">
+        <div class="form-text">Untuk alarm waktu penahanan (minimal hari ini)</div>
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label">Alamat</label>
+        <textarea class="form-control" name="alamat" rows="2">{{ tahanan['alamat'] or '' }}</textarea>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Kasus</label>
+        <textarea class="form-control" name="kasus" rows="2" required>{{ tahanan['kasus'] or '' }}</textarea>
+      </div>
+
+      <div class="col-12">
+        <button class="btn btn-primary" type="submit"><i class="bi bi-save"></i> Simpan Perubahan</button>
+        <a class="btn btn-outline-secondary" href="{{ url_for('tahanan_list') }}">Batal</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

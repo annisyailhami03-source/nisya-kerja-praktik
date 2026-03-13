@@ -1,0 +1,191 @@
+{% extends 'base.html' %}
+{% block title %}Laporan - SI-MONTAQ{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center pt-3 pb-2 mb-4 border-bottom">
+  <h1 class="h2"><i class="bi bi-file-text-fill text-primary"></i> Rekapitulasi Laporan</h1>
+  <form method="post" action="{{ url_for('laporan_delete_all') }}"
+    onsubmit="return confirm('Hapus seluruh riwayat laporan?');">
+    <button class="btn btn-sm btn-outline-danger shadow-sm">
+      <i class="bi bi-trash3-fill me-1"></i> Kosongkan Riwayat
+    </button>
+  </form>
+</div>
+
+<div class="card shadow-sm border-0 mb-4 bg-light">
+  <div class="card-header bg-primary text-dark py-3">
+    <strong><i class="bi bi-file-earmark-plus-fill me-2"></i>Buat Laporan Rekapitulasi Baru</strong>
+  </div>
+  <div class="card-body p-4">
+    <!-- Info Box -->
+    <div class="alert alert-info border-0 mb-4">
+      <div class="d-flex align-items-start">
+        <i class="bi bi-info-circle-fill me-3 mt-1" style="font-size: 1.5rem;"></i>
+        <div>
+          <h6 class="fw-bold mb-2">Informasi Laporan</h6>
+          <p class="mb-2 small">Laporan akan mencakup data berikut berdasarkan periode yang dipilih:</p>
+          <ul class="small mb-0">
+            <li><strong>Jumlah Tahanan Saat Ini:</strong> Total tahanan dengan status "ditahan" pada saat laporan dibuat
+            </li>
+            <li><strong>Tahanan Masuk (+):</strong> Tahanan yang <em>tanggal masuknya</em> berada dalam periode yang
+              dipilih</li>
+            <li><strong>Tahanan Keluar (-):</strong> Tahanan yang <em>tanggal keluarnya</em> berada dalam periode yang
+              dipilih</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <form method="post" class="row align-items-end g-3" onsubmit="return validateDates()">
+      <div class="col-md-3">
+        <label class="form-label small fw-bold text-uppercase text-dark">
+          <i class="bi bi-calendar-event me-1"></i>Periode Mulai
+        </label>
+        <input type="date" class="form-control border-dark" id="periode_mulai" name="periode_mulai" required
+          value="{{ today }}">
+        <small class="text-muted">Tanggal awal periode laporan</small>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small fw-bold text-uppercase text-dark">
+          <i class="bi bi-calendar-check me-1"></i>Periode Selesai
+        </label>
+        <input type="date" class="form-control border-dark" id="periode_selesai" name="periode_selesai" required
+          value="{{ today }}">
+        <small class="text-muted">Tanggal akhir periode laporan</small>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label small fw-bold text-uppercase text-dark">
+          <i class="bi bi-pencil-square me-1"></i>Keterangan Tambahan
+        </label>
+        <input type="text" class="form-control border-dark" name="keterangan"
+          placeholder="Contoh: Laporan Akhir Bulan Januari">
+        <small class="text-muted">Opsional - catatan khusus</small>
+      </div>
+      <div class="col-md-2">
+        <button class="btn btn-primary w-100 fw-bold shadow-sm" type="submit">
+          <i class="bi bi-plus-lg me-1"></i> BUAT LAPORAN
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  function validateDates() {
+    const mulai = document.getElementById('periode_mulai').value;
+    const selesai = document.getElementById('periode_selesai').value;
+
+    if (mulai && selesai && mulai > selesai) {
+      alert('Tanggal mulai tidak boleh lebih besar dari tanggal selesai!');
+      return false;
+    }
+    return true;
+  }
+</script>
+
+<div class="card shadow-sm border-0 overflow-hidden">
+  <div class="card-header bg-dark text-white py-3 border-0">
+    <h5 class="card-title mb-0 fw-bold">Laporan Terkini</h5>
+  </div>
+  <div class="card-body p-0 table-responsive bg-dark">
+    <table class="table table-borderless align-middle mb-0 custom-report-table">
+      <thead class="text-white-50 small text-uppercase" style="background: #252525;">
+        <tr>
+          <th class="ps-4 py-3" style="width: 15%">Periode</th>
+          <th class="text-center" style="width: 15%">Jumlah Tahanan (Saat Ini)</th>
+          <th style="width: 25%">Tahanan Masuk (+)</th>
+          <th style="width: 25%">Tahanan Keluar (-)</th>
+          <th>Keterangan</th>
+          <th class="pe-4">Petugas</th>
+        </tr>
+      </thead>
+      <tbody class="text-white">
+        {% for r in recent_reports %}
+        <tr class="border-bottom border-secondary-subtle" style="background: #121212;">
+          <td class="bg-white text-dark ps-4 py-4">
+            {% set pm = r['periode_mulai'].split('-') %}
+            {% set ps = r['periode_selesai'].split('-') %}
+            <div class="fw-bold h5 mb-0">{{ pm[2] }}/{{ pm[1] }}/{{ pm[0] }}</div>
+            <div class="my-1 border-top border-dark opacity-10" style="width: 30px;"></div>
+            <div class="small text-muted mb-1">s/d</div>
+            <div class="fw-bold h5 mb-0">{{ ps[2] }}/{{ ps[1] }}/{{ ps[0] }}</div>
+          </td>
+
+          <td class="text-center">
+            <div class="h1 fw-bold text-success mb-1">{{ r['jumlah_tahanan_saat_ini'] or 0 }}</div>
+            <span class="badge rounded-pill bg-success-subtle text-success border border-success px-3">Orang</span>
+          </td>
+
+          <td class="py-3">
+            <div class="mb-2">
+              <span class="badge bg-white text-dark py-2 px-3">
+                <i class="bi bi-person-plus-fill me-1 text-primary"></i>
+                <strong>{{ r['total_tahanan'] or 0 }} Orang</strong>
+              </span>
+            </div>
+            <div class="small opacity-75" style="max-height: 100px; overflow-y: auto;">
+              {% if r['data_tahanan_masuk'] and r['data_tahanan_masuk'] != '-' %}
+              {% for item in r['data_tahanan_masuk'].split('; ') %}
+              <div class="mb-1">• {{ item }}</div>
+              {% endfor %}
+              {% else %}
+              <span class="text-muted italic">Tidak ada data</span>
+              {% endif %}
+            </div>
+          </td>
+
+          <td class="py-3">
+            <div class="mb-2">
+              <span class="badge bg-danger py-2 px-3">
+                <i class="bi bi-person-dash-fill me-1"></i> {{ r['total_tahanan_keluar'] or 0 }} Orang
+              </span>
+            </div>
+            <div class="small opacity-75" style="max-height: 100px; overflow-y: auto;">
+              {% if r['data_tahanan_keluar'] and r['data_tahanan_keluar'] != '-' %}
+              {% for item in r['data_tahanan_keluar'].split('; ') %}
+              <div class="mb-1">• {{ item }}</div>
+              {% endfor %}
+              {% else %}
+              <span class="text-muted italic">Tidak ada data</span>
+              {% endif %}
+            </div>
+          </td>
+
+          <td class="small opacity-75">{{ r['keterangan'] or '-' }}</td>
+
+          <td class="fw-bold pe-4">{{ r['pembuat'] }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% if not recent_reports %}
+    <div class="text-center py-5 text-muted">
+      <i class="bi bi-file-earmark-text px-3" style="font-size: 3rem;"></i>
+      <p class="mt-2">Belum ada riwayat laporan yang dibuat.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<style>
+  .custom-report-table th {
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+
+  .bg-success-subtle {
+    background-color: #d1e7dd !important;
+  }
+
+  .text-success {
+    color: #198754 !important;
+  }
+
+  .italic {
+    font-style: italic;
+  }
+
+  .custom-report-table tr:hover {
+    opacity: 0.9;
+  }
+</style>
+{% endblock %}

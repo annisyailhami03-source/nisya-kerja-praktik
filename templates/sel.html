@@ -1,0 +1,165 @@
+{% extends 'base.html' %}
+{% block title %}Data Sel - SI-MONTAQ{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center pt-3 pb-2 mb-3 border-bottom">
+  <h1 class="h2"><i class="bi bi-house-door-fill text-primary"></i> Data Ruang Sel</h1>
+  <div class="text-muted small">Total: {{ sel_list|length }} Ruangan</div>
+</div>
+
+<!-- Navigation Tabs -->
+<div class="row mb-4">
+  <div class="col-12">
+    <div class="card bg-dark border-0 shadow-sm">
+      <div class="card-body p-2">
+        <ul class="nav nav-pills nav-fill" id="selTabs" role="tablist">
+          <li class="nav-item">
+            <button class="nav-link active fw-bold py-3 text-uppercase" id="nav-data-tab" data-bs-toggle="tab"
+              data-bs-target="#nav-data" type="button" role="tab">
+              <i class="bi bi-grid-fill me-2"></i> DATA SEL
+            </button>
+          </li>
+          <li class="nav-item">
+            <button class="nav-link fw-bold py-3 text-uppercase" id="nav-entry-tab" data-bs-toggle="tab"
+              data-bs-target="#nav-entry" type="button" role="tab">
+              <i class="bi bi-plus-square-fill me-2"></i> TAMBAH SEL
+            </button>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="tab-content" id="selTabContent">
+  <!-- TAB DATA -->
+  <div class="tab-pane fade show active" id="nav-data" role="tabpanel">
+    <div class="row row-cols-1 row-cols-md-3 row-cols-xl-3 g-4">
+      {% for s in sel_list %}
+      <div class="col">
+        <div class="card shadow-sm border-0 h-100 bg-white text-dark overflow-hidden">
+          <div
+            class="card-header bg-{{ 'success' if s['kondisi']=='baik' else 'warning' if s['kondisi']=='rusak_ringan' else 'danger' }} text-white py-3 border-0">
+            <div class="d-flex justify-content-between align-items-center">
+              <h5 class="mb-0 fw-bold">{{ s['nama_sel']|upper }}</h5>
+              <span class="badge bg-white text-dark">{{ s['kondisi']|replace('_', ' ')|upper }}</span>
+            </div>
+          </div>
+          <div class="card-body p-4">
+            <div class="text-center mb-4">
+              {% if s['qr_image'] %}
+              <a href="{{ url_for('sel_detail', sel_id=s['id']) }}">
+                <img src="{{ url_for('static', filename=s['qr_image']) }}" alt="QR" width="120"
+                  class="img-thumbnail border-2 shadow-sm">
+              </a>
+              <div class="mt-2 small text-muted">Klik untuk QR Kode</div>
+              {% else %}
+              <div class="py-4 text-muted">QR Belum Tersedia</div>
+              {% endif %}
+            </div>
+
+            <div class="mb-3">
+              <label class="small text-muted text-uppercase fw-bold">Kapasitas Hunian</label>
+              <div class="d-flex justify-content-between mb-1">
+                <span class="fw-bold">{{ s['jumlah_tahanan'] }} Terisi</span>
+                <span class="text-muted">{{ s['kapasitas'] }} Maks</span>
+              </div>
+              {% set percent = (s['jumlah_tahanan']|int / s['kapasitas']|int * 100) %}
+              <div class="progress" style="height: 10px;">
+                <div
+                  class="progress-bar bg-{{ 'danger' if percent > 90 else 'warning' if percent > 70 else 'primary' }}"
+                  role="progressbar" style="width: {{ percent }}%"></div>
+              </div>
+            </div>
+
+            <div class="mb-1">
+              <i class="bi bi-geo-alt-fill text-muted me-2"></i>
+              <span class="small fw-semibold">{{ s['lokasi'] or 'Lokasi belum diatur' }}</span>
+            </div>
+          </div>
+          <div class="card-footer bg-light border-0 d-flex justify-content-end gap-2 py-3 px-4">
+            <a class="btn btn-sm btn-outline-dark px-3 rounded-pill" href="{{ url_for('sel_edit', sel_id=s['id']) }}">
+              <i class="bi bi-pencil-square me-1"></i> Edit
+            </a>
+            <form method="post" action="{{ url_for('sel_delete', sel_id=s['id']) }}" class="d-inline"
+              onsubmit="return confirm('Hapus sel ini?');">
+              <button class="btn btn-sm btn-outline-danger px-3 rounded-pill" type="submit">
+                <i class="bi bi-trash-fill"></i>
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- TAB ENTRY -->
+  <div class="tab-pane fade" id="nav-entry" role="tabpanel">
+    <div class="card shadow border-0 max-width-form mx-auto" style="max-width: 600px;">
+      <div class="card-header bg-primary text-white py-3">
+        <h5 class="card-title mb-0 fw-bold"><i class="bi bi-plus-square-fill me-2"></i>Identifikasi Sel Baru</h5>
+      </div>
+      <div class="card-body p-4 text-dark bg-white">
+        <form method="post" class="row g-3">
+          <div class="col-md-12">
+            <label class="form-label fw-bold">NAMA / NOMOR SEL</label>
+            <input class="form-control form-control-lg bg-light" name="nama_sel" required
+              placeholder="Contoh: SEL A-01">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-bold">KAPASITAS MAKSIMAL</label>
+            <input type="number" min="1" class="form-control bg-light" name="kapasitas" value="1" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-bold">KONDISI RUANGAN</label>
+            <select class="form-select bg-light" name="kondisi" required>
+              <option value="baik">BAIK / LAYAK</option>
+              <option value="rusak_ringan">RUSAK RINGAN</option>
+              <option value="rusak_berat">RUSAK BERAT</option>
+            </select>
+          </div>
+          <div class="col-md-12">
+            <label class="form-label fw-bold">LOKASI / BLOK</label>
+            <input class="form-control bg-light" name="lokasi" placeholder="Misal: Blok Barat, Sayap Kanan">
+          </div>
+          <div class="col-12 mt-4">
+            <button class="btn btn-primary btn-lg w-100 fw-bold shadow-sm" type="submit">
+              <i class="bi bi-save-fill me-1"></i> SIMPAN IDENTITAS SEL
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .nav-pills .nav-link {
+    color: #a0a0a0;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+    border: 1px solid transparent;
+    margin: 0 5px;
+  }
+
+  .nav-pills .nav-link:hover {
+    background: rgba(255, 255, 255, 0.05);
+    color: white;
+  }
+
+  .nav-pills .nav-link.active {
+    background: white !important;
+    color: black !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  }
+
+  .progress {
+    background-color: #f0f0f0;
+    border-radius: 10px;
+  }
+
+  .card-header {
+    border-radius: 12px 12px 0 0 !important;
+  }
+</style>
+{% endblock %}
